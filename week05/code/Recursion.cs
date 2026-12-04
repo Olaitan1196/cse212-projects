@@ -14,8 +14,12 @@ public static class Recursion
     /// </summary>
     public static int SumSquaresRecursive(int n)
     {
-        // TODO Start Problem 1
-        return 0;
+        // Base case: nothing left to add
+        if (n <= 0)
+            return 0;
+
+        // Recursive case: n squared plus the sum of the smaller problem
+        return (n * n) + SumSquaresRecursive(n - 1);
     }
 
     /// <summary>
@@ -39,7 +43,20 @@ public static class Recursion
     /// </summary>
     public static void PermutationsChoose(List<string> results, string letters, int size, string word = "")
     {
-        // TODO Start Problem 2
+        // Base case: the word is the requested length, so save it
+        if (word.Length == size)
+        {
+            results.Add(word);
+            return;
+        }
+
+        // Recursive case: try each remaining letter as the next letter
+        for (int i = 0; i < letters.Length; i++)
+        {
+            // Remove the chosen letter so it can't be used again
+            string remaining = letters.Remove(i, 1);
+            PermutationsChoose(results, remaining, size, word + letters[i]);
+        }
     }
 
     /// <summary>
@@ -98,8 +115,21 @@ public static class Recursion
 
         // TODO Start Problem 3
 
-        // Solve using recursion
-        decimal ways = CountWaysToClimb(s - 1) + CountWaysToClimb(s - 2) + CountWaysToClimb(s - 3);
+        // First call: create the dictionary we'll share with every recursive call
+        if (remember == null)
+            remember = new Dictionary<int, decimal>();
+
+        // If we've already solved this size, just return the saved answer
+        if (remember.ContainsKey(s))
+            return remember[s];
+
+        // Solve using recursion, passing 'remember' along each time
+        decimal ways = CountWaysToClimb(s - 1, remember)
+                     + CountWaysToClimb(s - 2, remember)
+                     + CountWaysToClimb(s - 3, remember);
+
+        // Save the answer before returning it
+        remember[s] = ways;
         return ways;
     }
 
@@ -118,7 +148,22 @@ public static class Recursion
     /// </summary>
     public static void WildcardBinary(string pattern, List<string> results)
     {
-        // TODO Start Problem 4
+        // Find the first wildcard
+        int index = pattern.IndexOf('*');
+
+        // Base case: no wildcards left, so the pattern is a finished binary string
+        if (index == -1)
+        {
+            results.Add(pattern);
+            return;
+        }
+
+        // Recursive case: replace the wildcard with 0, then with 1
+        string before = pattern[..index];
+        string after = pattern[(index + 1)..];
+
+        WildcardBinary(before + "0" + after, results);
+        WildcardBinary(before + "1" + after, results);
     }
 
     /// <summary>
@@ -135,8 +180,29 @@ public static class Recursion
         
         // currPath.Add((1,2)); // Use this syntax to add to the current path
 
-        // TODO Start Problem 5
-        // ADD CODE HERE
+        // Stop if this square is a wall, off the maze, or already on our path
+        if (!maze.IsValidMove(currPath, x, y))
+            return;
+
+        // Step onto this square
+        currPath.Add((x, y));
+
+        if (maze.IsEnd(x, y))
+        {
+            // Base case: we reached the end, so save this path
+            results.Add(currPath.AsString());
+        }
+        else
+        {
+            // Recursive case: try right, left, down, up
+            SolveMaze(results, maze, x + 1, y, currPath);
+            SolveMaze(results, maze, x - 1, y, currPath);
+            SolveMaze(results, maze, x, y + 1, currPath);
+            SolveMaze(results, maze, x, y - 1, currPath);
+        }
+
+        // Backtrack: step off this square so other routes can use it
+        currPath.RemoveAt(currPath.Count - 1);
 
         // results.Add(currPath.AsString()); // Use this to add your path to the results array keeping track of complete maze solutions when you find the solution.
     }
