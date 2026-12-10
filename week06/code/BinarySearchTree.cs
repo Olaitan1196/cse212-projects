@@ -80,7 +80,12 @@ public class BinarySearchTree : IEnumerable<int>
 
     private void TraverseBackward(Node? node, List<int> values)
     {
-        // TODO Problem 3
+        if (node is not null)
+        {
+            TraverseBackward(node.Right, values); // Go to the big values first
+            values.Add(node.Data); // Add the current value
+            TraverseBackward(node.Left, values); // Then go to the small values
+        }
     }
 
     /// <summary>
